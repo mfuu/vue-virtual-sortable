@@ -5,8 +5,6 @@ import { VirtualListProps } from './props';
 import {
   CoreService,
   getDataKey,
-  isEqual,
-  throttle,
   SortableAttrs,
   VirtualAttrs,
   type DragEvent,
@@ -25,7 +23,7 @@ const VirtualList = Vue.component('virtual-list', {
     return {
       core: null,
       range: { start: 0, end: 0, front: 0, behind: 0 },
-      dragging: '',
+      dragging: null,
       uniqueKeys: [],
       lastListLength: null,
       listLengthWhenTopLoading: null,
@@ -42,6 +40,23 @@ const VirtualList = Vue.component('virtual-list', {
         return res;
       }, {});
     },
+    rootElStyle() {
+      if (this.scroller || this.tableMode) return {};
+
+      return {
+        overflow: this.isHorizontal ? 'auto hidden' : 'hidden auto',
+      };
+    },
+    wrapElStyle() {
+      let padding: string | undefined;
+      if (!this.tableMode) {
+        padding = this.isHorizontal
+          ? `0px ${this.range.behind}px 0px ${this.range.front}px`
+          : `${this.range.front}px 0px ${this.range.behind}px`;
+      }
+
+      return { ...this.wrapStyle, padding };
+    },
   },
 
   watch: {
@@ -56,9 +71,14 @@ const VirtualList = Vue.component('virtual-list', {
         if (!this.core) return;
 
         for (let key in newVal) {
-          if (newVal[key] != oldVal[key]) {
-            this.core.option(key, newVal[key]);
+          if (Object.is(newVal[key], oldVal[key])) continue;
+
+          let value = newVal[key];
+          if (key === 'scroller' && !value) {
+            value = this.$refs.rootElRef;
           }
+
+          this.core.option(key, value);
         }
       },
     },
@@ -200,35 +220,27 @@ const VirtualList = Vue.component('virtual-list', {
         return;
       }
 
-      let newRange = { ...this.range };
+      let start = this.range.start;
       if (
         oldListLength > this.keeps &&
         newListLength > oldListLength &&
         this.range.end === oldListLength - 1 &&
         this.core?.virtual.isReachedBottom()
       ) {
-        newRange.start++;
+        start++;
       }
-      this.core?.virtual.updateRange(newRange);
+      this.core?.virtual.updateRange(start);
     },
-
-    _handleToTop: throttle(function () {
-      this.listLengthWhenTopLoading = this.dataSource.length;
-      this.$emit('top');
-    }, 50),
-
-    _handleToBottom: throttle(function () {
-      this.$emit('bottom');
-    }, 50),
 
     _onScroll(event: ScrollEvent) {
       this.$emit('scroll', event);
 
       this.listLengthWhenTopLoading = 0;
       if (!!this.dataSource.length && event.top) {
-        this._handleToTop();
+        this.listLengthWhenTopLoading = this.dataSource.length;
+        this.$emit('top');
       } else if (event.bottom) {
-        this._handleToBottom();
+        this.$emit('bottom');
       }
     },
 
@@ -239,7 +251,7 @@ const VirtualList = Vue.component('virtual-list', {
     },
 
     _onItemResized(key: any, size: number) {
-      if (isEqual(key, this.dragging) || !this.core) {
+      if (!this.core || key === this.dragging) {
         return;
       }
 
@@ -247,7 +259,7 @@ const VirtualList = Vue.component('virtual-list', {
       this.core.virtual.updateItemSize(key, size);
 
       if (sizes === this.keeps - 1 && this.dataSource.length > this.keeps) {
-        this.core.virtual.updateRange(this.range);
+        this.core.virtual.updateRange(this.range.start);
       }
     },
 
@@ -262,6 +274,8 @@ const VirtualList = Vue.component('virtual-list', {
     },
 
     _onDrop(event: DropEvent<any>) {
+      this.dragging = null;
+
       const item = Sortable.store.draggingItem;
       const { oldIndex, newIndex } = event;
 
@@ -276,8 +290,6 @@ const VirtualList = Vue.component('virtual-list', {
         newList.splice(oldIndex, 1);
         newList.splice(newIndex, 0, item);
       }
-
-      this.dragging = '';
 
       if (event.changed) {
         this.$emit('updateDataSource', newList);
@@ -317,34 +329,31 @@ const VirtualList = Vue.component('virtual-list', {
 
       for (let index = start; index <= end; index++) {
         const item = this.dataSource[index];
-        if (item) {
-          const key = this._getItemKey(item);
-          const isDragging = isEqual(key, this.dragging);
+        if (item == null) continue;
 
-          renders.push(
-            this.$scopedSlots.item
-              ? h(
-                  Item,
-                  {
-                    key: key,
-                    attrs: {
-                      role: 'item',
-                      'data-key': key,
-                    },
-                    props: {
-                      itemKey: key,
-                      horizontal: this.isHorizontal,
-                    },
-                    on: {
-                      resized: this._onItemResized,
-                    },
-                    style: isDragging ? { display: 'none' } : {},
-                  },
-                  this.$scopedSlots.item({ item, index, key })
-                )
-              : null
-          );
-        }
+        const key = this._getItemKey(item);
+
+        renders.push(
+          h(
+            Item,
+            {
+              key: key,
+              attrs: {
+                role: 'item',
+                'data-key': key,
+              },
+              props: {
+                itemKey: key,
+                isHorizontal: this.isHorizontal,
+              },
+              on: {
+                resized: this._onItemResized,
+              },
+              style: { display: key === this.dragging ? 'none' : undefined },
+            },
+            this.$scopedSlots.item?.({ item, index, key })
+          )
+        );
       }
 
       renders.push(this._renderSpacer(h, behind));
@@ -354,10 +363,7 @@ const VirtualList = Vue.component('virtual-list', {
   },
 
   render(h) {
-    const { front, behind } = this.range;
-    const { tableMode, isHorizontal, rootTag, wrapTag } = this;
-    const padding = isHorizontal ? `0px ${behind}px 0px ${front}px` : `${front}px 0px ${behind}px`;
-    const overflow = isHorizontal ? 'auto hidden' : 'hidden auto';
+    const { tableMode, rootTag, wrapTag } = this;
 
     const rootElTag = tableMode ? 'table' : rootTag;
     const wrapElTag = tableMode ? 'tbody' : wrapTag;
@@ -366,7 +372,7 @@ const VirtualList = Vue.component('virtual-list', {
       rootElTag,
       {
         ref: 'rootElRef',
-        style: !this.scroller && !tableMode ? { overflow } : {},
+        style: this.rootElStyle,
       },
       [
         this.$slots.header,
@@ -376,7 +382,7 @@ const VirtualList = Vue.component('virtual-list', {
           {
             ref: 'wrapElRef',
             class: this.wrapClass,
-            style: { ...this.wrapStyle, padding: !tableMode && padding },
+            style: this.wrapElStyle,
           },
           this._renderItems(h)
         ),

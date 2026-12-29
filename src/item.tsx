@@ -30,7 +30,7 @@ const Item = Vue.component('virtual-list-item', {
       this.$emit('resized', this.itemKey, this.getCurrentSize());
     },
     getCurrentSize() {
-      const sizeKey = this.horizontal ? 'offsetWidth' : 'offsetHeight';
+      const sizeKey = this.isHorizontal ? 'offsetWidth' : 'offsetHeight';
       return this.$el ? this.$el[sizeKey] : 0;
     },
   },

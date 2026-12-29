@@ -53,7 +53,7 @@ export default {
 .list-item {
   position: relative;
   border-radius: 5px;
-  box-shadow: 0px 2px 10px -5px #57bbb4;
+  box-shadow: 0px 2px 10px -5px var(--docs-list-item-border);
   padding: 16px;
 }
 
@@ -72,7 +72,7 @@ export default {
 }
 
 .chosen {
-  box-shadow: 0px 0px 0px 2px #30a46c;
+  box-shadow: 0px 0px 0px 2px var(--docs-chosen);
 }
 
 .footer {
@@ -86,10 +86,10 @@ export default {
   position: relative;
   width: 30px;
   height: 30px;
-  border: 2px solid #000;
-  border-top-color: rgba(0, 0, 0, 0.2);
-  border-right-color: rgba(0, 0, 0, 0.2);
-  border-bottom-color: rgba(0, 0, 0, 0.2);
+  border: 2px solid var(--docs-loading);
+  border-top-color: var(--docs-loading-track);
+  border-right-color: var(--docs-loading-track);
+  border-bottom-color: var(--docs-loading-track);
   border-radius: 100%;
 
   animation: circle infinite 0.75s linear;

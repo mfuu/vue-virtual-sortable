@@ -1,37 +1,82 @@
 # Methods
 
-## `getSize(key: string)`
+Methods are exposed through a template ref.
 
-Get the size of the current item by unique key value
+```vue
+<template>
+  <VirtualList
+    ref="listRef"
+    v-model="list"
+    data-key="id"
+    handle=".handle"
+    style="height: 500px;"
+  >
+    <template slot="item" slot-scope="{ item, index, key }">
+      <div>
+        <span class="handle">{{ item.id }}</span>
+        <p>{{ item.text }}</p>
+      </div>
+    </template>
+  </VirtualList>
+
+  <button @click="scrollToBottom">Scroll to bottom</button>
+</template>
+
+<script>
+import VirtualList from 'vue-virtual-sortable';
+
+export default {
+  name: 'root',
+  components: { VirtualList },
+  data () {
+    return {
+      list: [
+        { id: '1', text: 'abc' },
+        { id: '2', text: 'def' },
+      ];
+    }
+  },
+  methods: {
+    scrollToBottom() {
+      this.$refs.virtualRef.scrollToBottom();
+    }
+  }
+}
+</script>
+```
+
+## `getSize(key)`
+
+Get the size of the current item by unique key value.
 
 ## `getOffset()`
 
-Get the current scroll height
+Get the current scroll offset.
 
 ## `getClientSize()`
 
-Get wrapper element client viewport size (width or height)
+Get the scrollable element client viewport size (`offsetWidth` or `offsetHeight`).
 
 ## `getScrollSize()`
 
-Get all scroll size (scrollHeight or scrollWidth)
+Get all scroll size (`scrollHeight` or `scrollWidth`).
 
 ## `scrollToTop()`
 
-Scroll to top of list
+Scroll to the top of the list.
 
 ## `scrollToBottom()`
 
-Scroll to bottom of list
+Scroll to the bottom of the list.
 
-## `scrollToKey(key: string, align: 'top' | 'bottom' | 'auto')`
+## `scrollToKey(key, align?: 'top' | 'bottom' | 'auto')`
 
-Scroll to the specified `dataKey` position
+Scroll to the specified `dataKey` position.
 
-## `scrollToIndex(index: number, align: 'top' | 'bottom' | 'auto')`
+## `scrollToIndex(index, align?: 'top' | 'bottom' | 'auto')`
 
-Scroll to the specified `index` position
+Scroll to the specified `index` position.
 
-## `scrollToOffset(offset: number)`
+## `scrollToOffset(offset)`
 
-Scroll to the specified offset
+Scroll to the specified offset.

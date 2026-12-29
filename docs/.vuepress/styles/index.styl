@@ -1,0 +1,112 @@
+:root {
+  --docs-bg: #ffffff;
+  --docs-bg-subtle: #f6f6f7;
+  --docs-text: #3c3c43;
+  --docs-text-muted: rgba(60, 60, 67, 0.78);
+  --docs-border: #e2e2e3;
+  --docs-accent: #3451b2;
+  --docs-code-bg: rgba(142, 150, 170, 0.14);
+  --docs-list-border: #f0f0f0;
+  --docs-list-item-border: #57bbb4;
+  --docs-chosen: #30a46c;
+  --docs-drop-border: #1984ff;
+  --docs-loading: #000000;
+  --docs-loading-track: rgba(0, 0, 0, 0.2);
+  color-scheme: light;
+}
+
+html.dark {
+  --docs-bg: #1b1b1f;
+  --docs-bg-subtle: #252529;
+  --docs-text: #e6e6e9;
+  --docs-text-muted: #a1a1aa;
+  --docs-border: #3a3a41;
+  --docs-accent: #8ab4f8;
+  --docs-code-bg: #282C34;
+  --docs-list-border: #3a3a41;
+  --docs-list-item-border: #3f6f6d;
+  --docs-chosen: #4ade80;
+  --docs-drop-border: #4ea1ff;
+  --docs-loading: #e6e6e9;
+  --docs-loading-track: rgba(230, 230, 233, 0.24);
+  color-scheme: dark;
+  background-color: var(--docs-bg);
+
+  body {
+    color: var(--docs-text);
+    background-color: var(--docs-bg);
+  }
+
+  .navbar,
+  .navbar .links,
+  .sidebar,
+  .dropdown-wrapper .nav-dropdown,
+  .search-box .suggestions {
+    color: var(--docs-text);
+    background-color: var(--docs-bg);
+  }
+
+  .navbar,
+  .sidebar,
+  .theme-default-content h2,
+  .theme-default-content hr {
+    border-color: var(--docs-border);
+  }
+
+  .navbar .site-name,
+  .nav-links a,
+  .sidebar-link,
+  .theme-default-content,
+  .theme-default-content code {
+    color: var(--docs-text);
+  }
+
+  .theme-default-content a,
+  .theme-default-content p a code,
+  .search-box .suggestion.focused a {
+    color: var(--docs-accent);
+  }
+
+  .theme-default-content code {
+    background-color: var(--docs-code-bg);
+  }
+
+  .search-box input {
+    color: var(--docs-text);
+    border-color: var(--docs-border);
+    background-color: var(--docs-bg-subtle);
+
+    &:focus {
+      border-color: var(--docs-accent);
+    }
+  }
+
+  .search-box .suggestions {
+    border-color: var(--docs-border);
+  }
+
+  .search-box .suggestion.focused {
+    background-color: var(--docs-bg-subtle);
+  }
+
+  .theme-default-content table tr,
+  .theme-default-content table tr:nth-child(2n) {
+    color: var(--docs-text);
+    background-color: var(--docs-bg);
+  }
+
+  .theme-default-content table tr:nth-child(2n) {
+    background-color: var(--docs-bg-subtle);
+  }
+
+  .theme-default-content table tr,
+  .theme-default-content table th,
+  .theme-default-content table td {
+    border-color: var(--docs-border);
+  }
+
+  .theme-default-content blockquote {
+    color: var(--docs-text-muted);
+    border-left-color: var(--docs-border);
+  }
+}

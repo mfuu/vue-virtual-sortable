@@ -136,7 +136,7 @@ export const ListItemProps = {
   itemKey: {
     default: undefined,
   },
-  horizontal: {
+  isHorizontal: {
     type: Boolean,
     default: false,
   },

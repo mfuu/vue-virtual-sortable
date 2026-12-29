@@ -67,7 +67,7 @@ export default {
 .list-item {
   position: relative;
   border-radius: 5px;
-  box-shadow: 0px 2px 10px -5px #57bbb4;
+  box-shadow: 0px 2px 10px -5px var(--docs-list-item-border);
   padding: 16px;
   height: 50px;
   overflow: hidden;
@@ -89,6 +89,6 @@ export default {
 }
 
 .chosen {
-  box-shadow: 0px 0px 0px 2px #30a46c;
+  box-shadow: 0px 0px 0px 2px var(--docs-chosen);
 }
 </style>

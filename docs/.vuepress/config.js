@@ -15,7 +15,7 @@ module.exports = {
     nav: [
       {
         text: 'Guide',
-        link: '/guide/install',
+        link: '/guide/start',
         activeMatch: '/guide/',
       },
       {
@@ -26,8 +26,17 @@ module.exports = {
     ],
 
     sidebar: {
-      '/guide/': ['install', 'props', 'emits', 'methods'],
-      '/demo/': ['basic', 'group', 'infinity', 'horizontal', 'scrollto', 'table', 'scroller'],
+      '/guide/': ['start', 'props', 'emits', 'methods'],
+      '/demo/': [
+        { title: 'Basic', path: '/demo/basic' },
+        { title: 'Group', path: '/demo/group' },
+        { title: 'Infinity', path: '/demo/infinity' },
+        { title: 'Horizontal', path: '/demo/horizontal' },
+        { title: 'Scrollto', path: '/demo/scrollto' },
+        { title: 'Scroller', path: '/demo/scroller' },
+        { title: 'Table', path: '/demo/table' },
+        { title: 'Chatroom', path: '/demo/chatroom' },
+      ],
     },
   },
 

@@ -1,6 +1,6 @@
 # Getting Started
 
-## Installation
+## Install
 
 ```sh [npm]
 $ npm i vue-virtual-sortable
@@ -26,14 +26,16 @@ $ yarn add vue-virtual-sortable
 
 <script>
 import virtualList from 'vue-virtual-sortable';
-import { reactive, toRefs } from 'vue';
 export default {
   components: {
     virtualList
   },
   data() {
     return {
-      list: [{ id: 'a', text: 'a', id: 'b', text: 'b' }],
+      list: [
+        { id: 'a', text: 'a' },
+        { id: 'b', text: 'b' },
+      ],
     }
   },
 };
